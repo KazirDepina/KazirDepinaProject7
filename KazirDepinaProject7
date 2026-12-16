@@ -1,0 +1,93 @@
+from GUI import run_gui
+
+
+# This function reads the student information from students.txt
+# and returns a list of student dictionaries.
+def load_data():
+    students = []
+
+    # Open the file to read the student information
+    with open("students.txt", "r") as file:
+        lines = file.readlines()
+
+    # Get the dictionary keys from the first line
+    headers = lines[0].strip().split("&")
+
+    # Go through each student in the file
+    for line in lines[1:]:
+        student_data = line.strip().split("&")
+
+        # Create a dictionary for the current student
+        student = {}
+
+        for i in range(len(headers)):
+            if headers[i] == "Credits":
+                student[headers[i]] = int(student_data[i])
+            elif headers[i] == "GPA":
+                student[headers[i]] = float(student_data[i])
+            else:
+                student[headers[i]] = student_data[i]
+
+        # Add the student dictionary to the list
+        students.append(student)
+
+    return students
+
+
+# This function adds a new student to the end of students.txt
+def add_student(name, major, credits, gpa):
+
+    # Open the file in append mode so old students are not deleted
+    with open("students.txt", "a") as file:
+        file.write(f"{name}&{major}&{credits}&{gpa}\n")
+
+
+# This function finds and returns all honors students
+def honors_students():
+    students = load_data()
+    honors = []
+
+    # Check each student's GPA
+    for student in students:
+        if student["GPA"] >= 3.3:
+            honors.append(student)
+
+    return honors
+
+
+# This function finds and returns all students on probation
+def probation_students():
+    students = load_data()
+    probation = []
+
+    # Check each student's GPA
+    for student in students:
+        if student["GPA"] < 2.0:
+            probation.append(student)
+
+    return probation
+
+
+# This function finds and returns students with a specific major
+def students_by_major(major):
+    students = load_data()
+    major_students = []
+
+    # Check each student's major
+    for student in students:
+        if student["Major"].upper() == major.upper():
+            major_students.append(student)
+
+    return major_students
+
+
+# The main function starts the program
+def main():
+    data = load_data()
+
+    run_gui(data, add_student, honors_students,
+            probation_students, students_by_major)
+
+
+if __name__ in {"__main__", "__mp_main__"}:
+    main()
